@@ -1,0 +1,988 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CampusTrails Explore: discover Indian trips with smart budget planning." />
+  <title>CampusTrails Explore</title>
+  <style>
+    :root {
+      --ink: #10233f;
+      --slate: #334155;
+      --line: #dbe3ef;
+      --blue: #1d4ed8;
+      --orange: #ea580c;
+      --bg: #f8fbff;
+      --card: #ffffff;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 10%, #ffedd5 0%, transparent 30%),
+        radial-gradient(circle at 0% 30%, #dbeafe 0%, transparent 35%),
+        var(--bg);
+    }
+    .wrap { width: min(1160px, 92%); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid var(--line);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+    .logo { font-weight: 800; font-size: 1.35rem; color: var(--blue); }
+    .nav { display: flex; gap: 14px; }
+    .nav a { color: var(--slate); text-decoration: none; font-weight: 600; }
+    .auth-area { display: flex; align-items: center; gap: 8px; }
+    .auth-chip { font-size: .85rem; color: #334155; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 6px 10px; }
+    .theme-btn { width: auto; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font-weight: 700; }
+
+    .hero { padding: 48px 0 26px; }
+    .hero-box {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(120deg, #eff6ff, #fff7ed);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: center;
+      box-shadow: 0 16px 34px rgba(2,24,59,0.08);
+    }
+    h1 { margin: 0; line-height: 1.1; font-size: clamp(1.9rem, 5vw, 3rem); }
+    .subtitle { margin: 12px 0 0; color: #334155; }
+    .hero-img { width: 100%; height: 280px; object-fit: cover; border-radius: 16px; border: 1px solid #c7ddff; }
+
+    .section { padding: 28px 0; }
+    h2 { margin: 0 0 16px; font-size: 1.55rem; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .note { color: #475569; font-size: 0.92rem; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 6px 24px rgba(0,0,0,0.04); }
+
+    .filters { padding: 14px; display: grid; gap: 10px; grid-template-columns: 1.6fr repeat(5, 1fr); }
+    input, select, button {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font: inherit;
+    }
+    button { border: 0; font-weight: 700; cursor: pointer; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #1e40af; }
+    .btn-soft { background: #e2e8f0; color: #1e293b; }
+
+    .grid { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .trip { overflow: hidden; transition: .2s; }
+    .trip:hover { transform: translateY(-3px); }
+    .trip img { width: 100%; height: 165px; object-fit: cover; }
+    .trip .body { padding: 12px; }
+    .trip h3 { margin: 0; font-size: 1.05rem; }
+    .muted { color: #64748b; font-size: 0.9rem; }
+    .meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: .75rem; padding: 4px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; }
+    .price { margin-top: 8px; font-weight: 800; color: var(--orange); }
+    .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions button { padding: 8px 10px; font-size: .88rem; }
+    .pager { margin-top: 16px; display: flex; justify-content: center; }
+
+    .plan-wrap {
+      margin-top: 12px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(120deg, #ecfeff, #f8fafc);
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .result {
+      margin-top: 14px;
+      border-radius: 14px;
+      padding: 14px;
+      display: none;
+    }
+    .result { border: 1px solid #bae6fd; background: #f0f9ff; }
+    .result.show { display: block; }
+
+    .detail-grid { display: grid; gap: 12px; grid-template-columns: 1.2fr 1fr; margin-top: 10px; }
+    .detail-box { background: #fff; border: 1px solid #dbeafe; border-radius: 10px; padding: 10px; }
+    .detail-box h4 { margin: 0 0 8px; font-size: .98rem; }
+    .detail-list { margin: 0; padding-left: 18px; color: #334155; font-size: .9rem; }
+    .detail-list li { margin: 4px 0; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal.show { display: flex; }
+    .modal-panel {
+      width: min(900px, 100%);
+      max-height: 86vh;
+      overflow: auto;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.35);
+      position: relative;
+    }
+    .modal-close {
+      position: sticky;
+      top: 0;
+      margin-left: auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      font-size: 1.1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1;
+    }
+    .modal-close:hover { background: #f1f5f9; }
+    .auth-modal-panel {
+      width: min(420px, 100%);
+      background: #fff;
+      border: 1px solid #dbe3ef;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.35);
+      position: relative;
+    }
+    .auth-form { display: grid; gap: 10px; }
+    .auth-error { color: #b91c1c; font-size: .88rem; }
+    .wish-empty { padding: 14px; color: #475569; }
+
+    footer { margin-top: 36px; background: #0f172a; color: #cbd5e1; text-align: center; padding: 18px; font-size: .9rem; }
+
+    body.dark {
+      --ink: #e5edf8;
+      --slate: #cbd5e1;
+      --line: #334155;
+      --bg: #0b1220;
+      --card: #0f172a;
+      --muted: #94a3b8;
+      --orange: #fb923c;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(30, 41, 59, 0.8) 0%, transparent 30%),
+        radial-gradient(circle at 0% 30%, rgba(15, 23, 42, 0.9) 0%, transparent 35%),
+        #0b1220;
+      color: var(--ink);
+    }
+    body.dark .topbar { background: rgba(15, 23, 42, 0.92); }
+    body.dark .hero-box { background: linear-gradient(120deg, #0f172a, #172554); box-shadow: 0 16px 34px rgba(0,0,0,0.45); }
+    body.dark .subtitle, body.dark .note, body.dark .muted, body.dark .wish-empty { color: var(--muted); }
+    body.dark .card, body.dark .detail-box, body.dark .auth-modal-panel { background: #0f172a; border-color: #334155; }
+    body.dark .filters,
+    body.dark .plan-wrap {
+      background: linear-gradient(120deg, #0f172a, #111827);
+      border-color: #334155;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08);
+    }
+    body.dark input, body.dark select {
+      background: #020617;
+      color: var(--ink);
+      border-color: #334155;
+    }
+    body.dark input::placeholder { color: #94a3b8; }
+    body.dark .btn-blue {
+      background: #2563eb;
+      color: #eff6ff;
+    }
+    body.dark .btn-blue:hover { background: #1d4ed8; }
+    body.dark .btn-soft, body.dark .theme-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    body.dark .tag { background: #1e1b4b; color: #c7d2fe; }
+    body.dark .auth-chip { background: #1e3a8a; color: #dbeafe; border-color: #3b82f6; }
+    body.dark .result { background: #0f172a; border-color: #334155; }
+    body.dark .modal-panel { background: #0f172a; border-color: #334155; }
+    body.dark .modal-close { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+    body.dark footer { background: #020617; color: #94a3b8; }
+
+    @media (max-width: 980px) {
+      .hero-box { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .plan-wrap { grid-template-columns: 1fr 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .row { flex-wrap: wrap; }
+      .nav { width: 100%; order: 3; overflow-x: auto; padding-bottom: 4px; }
+      .auth-area { margin-left: auto; }
+    }
+    @media (max-width: 620px) {
+      .filters, .plan-wrap, .grid { grid-template-columns: 1fr; }
+      .hero-img { height: 220px; }
+      .auth-area { width: 100%; justify-content: flex-end; }
+      .theme-btn { margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap row">
+      <div class="logo">CampusTrails</div>
+      <nav class="nav"><a href="#explore">Explore</a><a href="#wishlist">Wishlist</a><a href="#plan">Auto Plan</a></nav>
+      <button id="themeToggleBtn" class="theme-btn" type="button">Dark</button>
+      <div class="auth-area" id="authArea"></div>
+    </div>
+  </header>
+
+  <section class="hero wrap">
+    <div class="hero-box">
+      <div>
+        <h1>Travel More. Spend Less. Explore Together.</h1>
+        <p class="subtitle">Explore top Indian destinations from online dataset and auto-plan your trip by preference, budget, and duration.</p>
+      </div>
+      <img class="hero-img" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80" alt="Road trip in India" />
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section id="explore" class="section">
+      <div class="head">
+        <h2>Explore Trips</h2>
+        <p class="note" id="dataMeta">Loading trips...</p>
+      </div>
+
+      <div class="card filters">
+        <input id="searchInput" placeholder="Search destination, state, attractions" />
+        <select id="prefFilter">
+          <option value="">All Preferences</option>
+          <option>Adventure</option>
+          <option>Beach</option>
+          <option>Hill Station</option>
+          <option>Spiritual</option>
+          <option>Culture</option>
+        </select>
+        <select id="budgetFilter">
+          <option value="">Any Budget</option>
+          <option value="5000">Under Rs 5,000</option>
+          <option value="8000">Under Rs 8,000</option>
+          <option value="12000">Under Rs 12,000</option>
+          <option value="16000">Under Rs 16,000</option>
+        </select>
+        <select id="durationFilter">
+          <option value="">Any Duration</option>
+          <option value="3">3 days</option>
+          <option value="4">4 days</option>
+          <option value="5">5 days</option>
+          <option value="6">6 days</option>
+        </select>
+        <select id="sortFilter">
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name_asc">Name: A-Z</option>
+        </select>
+        <button class="btn-soft" id="resetBtn" type="button">Reset</button>
+      </div>
+
+      <div id="tripGrid" class="grid"></div>
+      <div class="pager"><button id="loadMoreBtn" class="btn-blue" type="button">Load More</button></div>
+    </section>
+
+    <section id="wishlist" class="section">
+      <div class="head">
+        <h2>My Wishlist</h2>
+        <p class="note" id="wishlistMeta">Login to save and view trips.</p>
+      </div>
+      <div id="wishlistGrid" class="grid"></div>
+    </section>
+
+    <section id="plan" class="section">
+      <h2>Automatic Trip Planner</h2>
+      <div class="plan-wrap">
+        <input id="startCity" placeholder="Starting city (optional)" />
+        <select id="planPref">
+          <option>Adventure</option>
+          <option>Beach</option>
+          <option>Hill Station</option>
+          <option>Spiritual</option>
+          <option>Culture</option>
+        </select>
+        <input id="planBudget" type="number" min="3000" placeholder="Total budget (Rs)" value="9000" />
+        <select id="planDays">
+          <option value="3">3 days</option>
+          <option value="4" selected>4 days</option>
+          <option value="5">5 days</option>
+          <option value="6">6 days</option>
+        </select>
+        <button class="btn-blue" id="autoPlanBtn" type="button">Auto Plan Trip</button>
+        <button class="btn-soft" id="randomPlanBtn" type="button">Surprise Me</button>
+      </div>
+
+      <div id="planResult" class="result"></div>
+    </section>
+  </main>
+
+  <div id="tripModal" class="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Trip details popup">
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close">X</button>
+      <div id="tripModalBody"></div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal" aria-hidden="true">
+    <div class="auth-modal-panel" role="dialog" aria-modal="true" aria-label="Login or register">
+      <button id="authCloseBtn" class="modal-close" type="button" aria-label="Close">X</button>
+      <h3 id="authTitle" style="margin:4px 0 10px">Login</h3>
+      <form id="authForm" class="auth-form">
+        <input id="authName" placeholder="Name (for register)" />
+        <input id="authEmail" type="email" placeholder="Email" required />
+        <input id="authPassword" type="password" placeholder="Password" required />
+        <p id="authError" class="auth-error"></p>
+        <button id="authSubmitBtn" class="btn-blue" type="submit">Login</button>
+      </form>
+      <button id="authSwitchBtn" class="btn-soft" type="button" style="margin-top:8px">Create account</button>
+    </div>
+  </div>
+
+  <footer>Online source: Hugging Face dataset server (TravelData). Budgets are estimated for student travel planning.</footer>
+
+  <script>
+    const DATA_URL = "https://datasets-server.huggingface.co/rows?dataset=rohitvaddepalli/TravelData&config=default&split=train&offset=0&length=100";
+    const USERS_KEY = "ct_users_v1";
+    const CURRENT_USER_KEY = "ct_current_user_v1";
+    const THEME_KEY = "ct_theme_v1";
+    let allTrips = [];
+    let filteredTrips = [];
+    let renderCount = 12;
+
+    const tripGrid = document.getElementById("tripGrid");
+    const dataMeta = document.getElementById("dataMeta");
+    const wishlistGrid = document.getElementById("wishlistGrid");
+    const wishlistMeta = document.getElementById("wishlistMeta");
+    const authArea = document.getElementById("authArea");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+
+    const searchInput = document.getElementById("searchInput");
+    const prefFilter = document.getElementById("prefFilter");
+    const budgetFilter = document.getElementById("budgetFilter");
+    const durationFilter = document.getElementById("durationFilter");
+    const sortFilter = document.getElementById("sortFilter");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const startCity = document.getElementById("startCity");
+    const planPref = document.getElementById("planPref");
+    const planBudget = document.getElementById("planBudget");
+    const planDays = document.getElementById("planDays");
+    const autoPlanBtn = document.getElementById("autoPlanBtn");
+    const randomPlanBtn = document.getElementById("randomPlanBtn");
+    const planResult = document.getElementById("planResult");
+    const tripModal = document.getElementById("tripModal");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const tripModalBody = document.getElementById("tripModalBody");
+    const authModal = document.getElementById("authModal");
+    const authCloseBtn = document.getElementById("authCloseBtn");
+    const authTitle = document.getElementById("authTitle");
+    const authForm = document.getElementById("authForm");
+    const authName = document.getElementById("authName");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authError = document.getElementById("authError");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authSwitchBtn = document.getElementById("authSwitchBtn");
+
+    let authMode = "login";
+
+    function categoryFromText(text) {
+      const t = text.toLowerCase();
+      if (/(beach|island|coast|sea|marine)/.test(t)) return "Beach";
+      if (/(trek|adventure|rafting|ski|hiking|wildlife|safari)/.test(t)) return "Adventure";
+      if (/(temple|pilgrim|spiritual|ghat|ashram|monastery)/.test(t)) return "Spiritual";
+      if (/(hill|mountain|valley|snow|lake)/.test(t)) return "Hill Station";
+      return "Culture";
+    }
+
+    function estimateDuration(category) {
+      if (category === "Adventure") return 5;
+      if (category === "Hill Station") return 4;
+      if (category === "Beach") return 4;
+      if (category === "Spiritual") return 3;
+      return 4;
+    }
+
+    function stableHash(input) {
+      let h = 0;
+      for (let i = 0; i < input.length; i++) h = (h * 31 + input.charCodeAt(i)) >>> 0;
+      return h;
+    }
+
+    function destinationImageUrl(destination, state) {
+      const seed = stableHash(`${destination}-${state}`);
+      return `https://picsum.photos/seed/place-${seed}/1200/800`;
+    }
+
+    function estimateBudget(category, days, destination = "") {
+      const baseByCategory = { Adventure: 2100, Beach: 1850, "Hill Station": 1950, Spiritual: 1400, Culture: 1650 };
+      const base = baseByCategory[category] || 1600;
+      const variance = stableHash(destination || category) % 3400;
+      const total = Math.round(base * days + 2200 + variance);
+      return {
+        total,
+        transport: Math.round(total * 0.33),
+        stay: Math.round(total * 0.34),
+        food: Math.round(total * 0.16),
+        activities: Math.round(total * 0.17)
+      };
+    }
+
+    function toTrip(item, idx) {
+      const text = `${item.Description} ${item.Activities} ${item["Tourist Attractions"]}`;
+      const category = categoryFromText(text);
+      const days = estimateDuration(category);
+      const budget = estimateBudget(category, days, item.Destination);
+      const attractions = (item["Tourist Attractions"] || "").split(",").map(x => x.trim()).filter(Boolean);
+      return {
+        id: idx + 1,
+        destination: item.Destination,
+        state: item.State,
+        description: item.Description,
+        activities: item.Activities,
+        attractions,
+        category,
+        days,
+        budget,
+        image: destinationImageUrl(item.Destination, item.State)
+      };
+    }
+
+    async function fetchWikiImage(destination, state) {
+      const titles = [
+        `${destination}, ${state}`,
+        `${destination} (India)`,
+        `${destination}`
+      ];
+
+      for (const title of titles) {
+        try {
+          const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const img = data.thumbnail?.source || data.originalimage?.source;
+          if (img) return img;
+        } catch (_) {
+          // Try next title variant.
+        }
+      }
+
+      // Fallback to Wikimedia Commons search for a place photo.
+      try {
+        const query = `${destination} ${state} India landmark`;
+        const commonsUrl =
+          `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
+          `&gsrsearch=${encodeURIComponent(query)}` +
+          `&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=1200&format=json&origin=*`;
+        const commonsRes = await fetch(commonsUrl);
+        if (commonsRes.ok) {
+          const commonsData = await commonsRes.json();
+          const pages = commonsData?.query?.pages || {};
+          const firstPage = Object.values(pages)[0];
+          const wikiImg = firstPage?.imageinfo?.[0]?.thumburl || firstPage?.imageinfo?.[0]?.url;
+          if (wikiImg) return wikiImg;
+        }
+      } catch (_) {
+        // Ignore and use final fallback image.
+      }
+
+      return "";
+    }
+
+    async function enrichTripImagesWithWikipedia(trips) {
+      // Limit concurrent requests to avoid hitting API throttling.
+      const concurrency = 8;
+      let index = 0;
+
+      async function worker() {
+        while (index < trips.length) {
+          const i = index++;
+          const trip = trips[i];
+          const img = await fetchWikiImage(trip.destination, trip.state);
+          if (img) trip.image = img;
+        }
+      }
+
+      await Promise.all(Array.from({ length: concurrency }, worker));
+    }
+
+    function formatINR(v) { return `Rs ${Number(v).toLocaleString("en-IN")}`; }
+
+    function applyTheme(theme) {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark", dark);
+      themeToggleBtn.textContent = dark ? "Light" : "Dark";
+      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+        return;
+      }
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(prefersDark ? "dark" : "light");
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getCurrentEmail() {
+      return localStorage.getItem(CURRENT_USER_KEY) || "";
+    }
+
+    function getCurrentUser() {
+      const email = getCurrentEmail();
+      if (!email) return null;
+      const users = getUsers();
+      return users[email] ? { email, ...users[email] } : null;
+    }
+
+    function setCurrentEmail(email) {
+      if (!email) localStorage.removeItem(CURRENT_USER_KEY);
+      else localStorage.setItem(CURRENT_USER_KEY, email);
+    }
+
+    function getWishlistSet() {
+      const user = getCurrentUser();
+      return new Set(user?.wishlist || []);
+    }
+
+    function renderAuthArea() {
+      const user = getCurrentUser();
+      if (!user) {
+        authArea.innerHTML = `
+          <button class="btn-soft" type="button" onclick="openAuthModal('login')">Login</button>
+          <button class="btn-blue" type="button" onclick="openAuthModal('register')">Register</button>
+        `;
+        return;
+      }
+      authArea.innerHTML = `
+        <span class="auth-chip">Hi, ${user.name || user.email}</span>
+        <button class="btn-soft" type="button" onclick="logoutUser()">Logout</button>
+      `;
+    }
+
+    function renderWishlistSection() {
+      const user = getCurrentUser();
+      if (!user) {
+        wishlistMeta.textContent = "Please login to see your saved trips.";
+        wishlistGrid.innerHTML = `<div class="card wish-empty">Login or register, then click Add to Wishlist on any trip.</div>`;
+        return;
+      }
+
+      const ids = new Set(user.wishlist || []);
+      const items = allTrips.filter(t => ids.has(t.id));
+      wishlistMeta.textContent = `Saved trips: ${items.length}`;
+      if (!items.length) {
+        wishlistGrid.innerHTML = `<div class="card wish-empty">No trips in wishlist yet.</div>`;
+        return;
+      }
+
+      wishlistGrid.innerHTML = items.map(trip => `
+        <article class="trip card">
+          <img src="${trip.image}" alt="${trip.destination}" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/${trip.id}/1200/800';" />
+          <div class="body">
+            <h3>${trip.destination}, ${trip.state}</h3>
+            <div class="muted">${trip.description}</div>
+            <div class="price">Estimated Budget: ${formatINR(trip.budget.total)}</div>
+            <div class="actions">
+              <button class="btn-blue" type="button" onclick="useTripForPlan(${trip.id})">Use for Plan</button>
+              <button class="btn-soft" type="button" onclick="toggleWishlist(${trip.id})">Remove</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function isWishlisted(tripId) {
+      return getWishlistSet().has(tripId);
+    }
+
+    window.toggleWishlist = function(tripId) {
+      const user = getCurrentUser();
+      if (!user) {
+        openAuthModal("login");
+        return;
+      }
+
+      const users = getUsers();
+      const current = users[user.email];
+      const list = new Set(current.wishlist || []);
+      if (list.has(tripId)) list.delete(tripId);
+      else list.add(tripId);
+      current.wishlist = [...list];
+      users[user.email] = current;
+      saveUsers(users);
+      renderTrips();
+      renderWishlistSection();
+    };
+
+    window.logoutUser = function() {
+      setCurrentEmail("");
+      renderAuthArea();
+      renderWishlistSection();
+      renderTrips();
+    };
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isRegister = mode === "register";
+      authTitle.textContent = isRegister ? "Create Account" : "Login";
+      authSubmitBtn.textContent = isRegister ? "Register" : "Login";
+      authSwitchBtn.textContent = isRegister ? "Already have account? Login" : "Create account";
+      authName.style.display = isRegister ? "block" : "none";
+      authName.required = isRegister;
+      authError.textContent = "";
+    }
+
+    window.openAuthModal = function(mode = "login") {
+      setAuthMode(mode);
+      authModal.classList.add("show");
+      authModal.setAttribute("aria-hidden", "false");
+    };
+
+    function closeAuthModal() {
+      authModal.classList.remove("show");
+      authModal.setAttribute("aria-hidden", "true");
+      authError.textContent = "";
+      authForm.reset();
+    }
+
+    function renderTrips() {
+      const shown = filteredTrips.slice(0, renderCount);
+      tripGrid.innerHTML = shown.map(trip => `
+        <article class="trip card">
+          <img src="${trip.image}" alt="${trip.destination}" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/wish-${trip.id}/1200/800';" />
+          <div class="body">
+            <h3>${trip.destination}, ${trip.state}</h3>
+            <div class="muted">${trip.description}</div>
+            <div class="meta">
+              <span class="tag">${trip.category}</span>
+              <span class="tag">${trip.days} days</span>
+              <span class="tag">${trip.attractions.length} highlights</span>
+            </div>
+            <div class="price">Estimated Budget: ${formatINR(trip.budget.total)}</div>
+            <div class="actions">
+              <button class="btn-blue" type="button" onclick="useTripForPlan(${trip.id})">Use for Plan</button>
+              <button class="btn-soft" type="button" onclick="toggleWishlist(${trip.id})">${isWishlisted(trip.id) ? "Wishlisted" : "Add to Wishlist"}</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      if (!shown.length) tripGrid.innerHTML = `<div class="card" style="padding:16px">No trips found for current filters.</div>`;
+
+      loadMoreBtn.style.display = filteredTrips.length > renderCount ? "inline-block" : "none";
+      dataMeta.textContent = `Showing ${Math.min(renderCount, filteredTrips.length)} of ${filteredTrips.length} trips`;
+    }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const pref = prefFilter.value;
+      const budgetCap = Number(budgetFilter.value || 0);
+      const days = Number(durationFilter.value || 0);
+      const sort = sortFilter.value;
+
+      filteredTrips = allTrips.filter(t => {
+        const hitSearch = !q || `${t.destination} ${t.state} ${t.description} ${t.activities} ${t.attractions.join(" ")}`.toLowerCase().includes(q);
+        const hitPref = !pref || t.category === pref;
+        const hitBudget = !budgetCap || t.budget.total <= budgetCap;
+        const hitDays = !days || t.days === days;
+        return hitSearch && hitPref && hitBudget && hitDays;
+      });
+
+      if (sort === "price_asc") filteredTrips.sort((a,b) => a.budget.total - b.budget.total);
+      if (sort === "price_desc") filteredTrips.sort((a,b) => b.budget.total - a.budget.total);
+      if (sort === "name_asc") filteredTrips.sort((a,b) => a.destination.localeCompare(b.destination));
+
+      renderCount = 12;
+      renderTrips();
+    }
+
+    function itineraryFromTrip(trip, days) {
+      const spots = trip.attractions.slice(0, Math.max(2, days));
+      const out = [];
+      for (let i = 1; i <= days; i++) {
+        if (i === 1) out.push(`Day 1: Arrival in ${trip.destination}, local market and orientation`);
+        else if (i === days) out.push(`Day ${days}: Checkout, souvenir shopping and return`);
+        else out.push(`Day ${i}: Explore ${spots[(i-2) % spots.length] || "local sightseeing"} and nearby experiences`);
+      }
+      return out;
+    }
+
+    function pickTrip(pref, budget, days, fromCity = "") {
+      const city = fromCity.trim().toLowerCase();
+      const scored = allTrips.map(t => {
+        let score = 0;
+        if (t.category === pref) score += 45;
+        score += Math.max(0, 25 - Math.abs(t.days - days) * 10);
+        score += Math.max(0, 30 - Math.abs(t.budget.total - budget) / 350);
+        if (city && `${t.destination} ${t.state}`.toLowerCase().includes(city)) score += 25;
+        return { t, score };
+      }).sort((a,b) => b.score - a.score);
+      return scored[0]?.t;
+    }
+
+    function renderTripDetails(trip, days, budget, fromCity = "") {
+      const b = estimateBudget(trip.category, days, trip.destination);
+      const itinerary = itineraryFromTrip(trip, days);
+      const inclusions = ["Accommodation", "Daily breakfast", "Local transfers", "Trip support"]; 
+      if (trip.category === "Adventure") inclusions.push("Guided activity support");
+      if (trip.category === "Spiritual") inclusions.push("Temple and heritage assistance");
+      if (trip.category === "Beach") inclusions.push("Beach activity guidance");
+      const exclusions = ["Personal expenses", "Flight/train tickets", "Optional paid activities", "Travel insurance"];
+      const hotel = trip.category === "Adventure"
+        ? "Verified camp stay or budget mountain hostel"
+        : trip.category === "Beach"
+        ? "Budget beach hotel near main attractions"
+        : trip.category === "Spiritual"
+        ? "Clean budget hotel near temple or ghat"
+        : trip.category === "Hill Station"
+        ? "Scenic budget hotel with shared room options"
+        : "City-center budget hotel/hostel";
+
+      tripModalBody.innerHTML = `
+        <h3 style="margin:0 0 6px">Trip Details: ${trip.destination}, ${trip.state}</h3>
+        <p class="muted" style="margin:0 0 10px">${trip.description}</p>
+        <p style="margin:0 0 10px"><strong>Preference:</strong> ${trip.category} | <strong>Duration:</strong> ${days} days${fromCity ? ` | <strong>Starting city:</strong> ${fromCity}` : ""}</p>
+        <p style="margin:0"><strong>Estimated Budget:</strong> ${formatINR(budget)}</p>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn-soft" type="button" onclick="toggleWishlist(${trip.id})">${isWishlisted(trip.id) ? "Wishlisted" : "Add to Wishlist"}</button>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>Top Attractions</h4>
+            <ul class="detail-list">${trip.attractions.slice(0,6).map(s => `<li>${s}</li>`).join("") || "<li>Local sightseeing</li>"}</ul>
+          </div>
+          <div class="detail-box">
+            <h4>Activities</h4>
+            <p class="muted" style="margin:0">${trip.activities}</p>
+          </div>
+          <div class="detail-box">
+            <h4>Inclusions</h4>
+            <ul class="detail-list">${inclusions.map(i => `<li>${i}</li>`).join("")}</ul>
+          </div>
+          <div class="detail-box">
+            <h4>Exclusions</h4>
+            <ul class="detail-list">${exclusions.map(i => `<li>${i}</li>`).join("")}</ul>
+          </div>
+          <div class="detail-box">
+            <h4>Hotel / Stay</h4>
+            <p class="muted" style="margin:0">${hotel}</p>
+          </div>
+          <div class="detail-box">
+            <h4>Price Breakdown</h4>
+            <ul class="detail-list">
+              <li>Transport: ${formatINR(b.transport)}</li>
+              <li>Stay: ${formatINR(b.stay)}</li>
+              <li>Food: ${formatINR(b.food)}</li>
+              <li>Activities: ${formatINR(b.activities)}</li>
+            </ul>
+          </div>
+          <div class="detail-box" style="grid-column: 1 / -1;">
+            <h4>Day-wise Itinerary</h4>
+            <ul class="detail-list">${itinerary.map(i => `<li>${i}</li>`).join("")}</ul>
+          </div>
+        </div>
+      `;
+      tripModal.classList.add("show");
+      tripModal.setAttribute("aria-hidden", "false");
+    }
+
+    function generatePlan(pref, budget, days, fromCity = "") {
+      const trip = pickTrip(pref, budget, days, fromCity);
+      if (!trip) {
+        planResult.classList.add("show");
+        planResult.innerHTML = "Could not generate plan. Try changing preference or budget.";
+        return;
+      }
+
+      const itinerary = itineraryFromTrip(trip, days);
+      const b = estimateBudget(pref, days, trip.destination);
+      planResult.classList.add("show");
+      planResult.innerHTML = `
+        <h3 style="margin:0 0 8px">Recommended Trip: ${trip.destination}, ${trip.state}</h3>
+        <p style="margin:0 0 8px" class="muted">Category: ${trip.category} | Duration: ${days} days${fromCity ? ` | Starting from: ${fromCity}` : ""}</p>
+        <p style="margin:0 0 6px"><strong>Estimated Total:</strong> ${formatINR(b.total)}</p>
+        <p style="margin:0 0 10px">Transport ${formatINR(b.transport)} | Stay ${formatINR(b.stay)} | Food ${formatINR(b.food)} | Activities ${formatINR(b.activities)}</p>
+        <ul style="margin:0; padding-left: 18px">${itinerary.map(i => `<li>${i}</li>`).join("")}</ul>
+      `;
+
+    }
+
+    window.useTripForPlan = function(id) {
+      const t = allTrips.find(x => x.id === id);
+      if (!t) return;
+      planPref.value = t.category;
+      planBudget.value = t.budget.total;
+      planDays.value = String(t.days);
+      window.scrollTo({ top: document.getElementById("plan").offsetTop - 70, behavior: "smooth" });
+      generatePlan(t.category, t.budget.total, t.days, startCity.value);
+      renderTripDetails(t, t.days, t.budget.total, startCity.value);
+    };
+
+    searchInput.addEventListener("input", applyFilters);
+    prefFilter.addEventListener("change", applyFilters);
+    budgetFilter.addEventListener("change", applyFilters);
+    durationFilter.addEventListener("change", applyFilters);
+    sortFilter.addEventListener("change", applyFilters);
+    loadMoreBtn.addEventListener("click", () => { renderCount += 12; renderTrips(); });
+
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      prefFilter.value = "";
+      budgetFilter.value = "";
+      durationFilter.value = "";
+      sortFilter.value = "price_asc";
+      applyFilters();
+    });
+
+    autoPlanBtn.addEventListener("click", () => {
+      generatePlan(planPref.value, Number(planBudget.value || 9000), Number(planDays.value || 4), startCity.value);
+    });
+
+    randomPlanBtn.addEventListener("click", () => {
+      const prefs = ["Adventure", "Beach", "Hill Station", "Spiritual", "Culture"];
+      const pref = prefs[Math.floor(Math.random() * prefs.length)];
+      const days = 3 + Math.floor(Math.random() * 4);
+      const budget = 6000 + Math.floor(Math.random() * 9000);
+      planPref.value = pref;
+      planDays.value = String(days);
+      planBudget.value = budget;
+      generatePlan(pref, budget, days, startCity.value);
+    });
+
+    [planPref, planDays, planBudget, startCity].forEach((el) => {
+      const eventName = el.tagName === "INPUT" ? "input" : "change";
+      el.addEventListener(eventName, () => {
+        if (!planResult.classList.contains("show")) return;
+        generatePlan(planPref.value, Number(planBudget.value || 9000), Number(planDays.value || 4), startCity.value);
+      });
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.contains("dark");
+      applyTheme(isDark ? "light" : "dark");
+    });
+
+    authSwitchBtn.addEventListener("click", () => {
+      setAuthMode(authMode === "login" ? "register" : "login");
+    });
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = authEmail.value.trim().toLowerCase();
+      const password = authPassword.value.trim();
+      const name = authName.value.trim();
+
+      if (!email || !password) {
+        authError.textContent = "Email and password are required.";
+        return;
+      }
+
+      const users = getUsers();
+      if (authMode === "register") {
+        if (!name) {
+          authError.textContent = "Name is required for registration.";
+          return;
+        }
+        if (users[email]) {
+          authError.textContent = "User already exists. Please login.";
+          return;
+        }
+        users[email] = { name, password, wishlist: [] };
+        saveUsers(users);
+        setCurrentEmail(email);
+      } else {
+        const user = users[email];
+        if (!user || user.password !== password) {
+          authError.textContent = "Invalid email or password.";
+          return;
+        }
+        setCurrentEmail(email);
+      }
+
+      closeAuthModal();
+      renderAuthArea();
+      renderWishlistSection();
+      renderTrips();
+    });
+
+    function closeTripModal() {
+      tripModal.classList.remove("show");
+      tripModal.setAttribute("aria-hidden", "true");
+    }
+
+    modalCloseBtn.addEventListener("click", closeTripModal);
+    tripModal.addEventListener("click", (e) => {
+      if (e.target === tripModal) closeTripModal();
+    });
+    authCloseBtn.addEventListener("click", closeAuthModal);
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) closeAuthModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeTripModal();
+      if (e.key === "Escape") closeAuthModal();
+    });
+
+    async function init() {
+      dataMeta.textContent = "Fetching online trip data...";
+      tripGrid.innerHTML = '<div class="card" style="padding:16px">Loading online trip data...</div>';
+
+      try {
+        const res = await fetch(DATA_URL);
+        const json = await res.json();
+        const rows = (json.rows || []).map(r => r.row).filter(Boolean);
+        allTrips = rows.map(toTrip);
+        dataMeta.textContent = `Loaded ${allTrips.length} trips. Fetching real location images...`;
+        await enrichTripImagesWithWikipedia(allTrips);
+        filteredTrips = [...allTrips];
+        applyFilters();
+        dataMeta.textContent = `Loaded ${allTrips.length} trips with location-based images`;
+        renderWishlistSection();
+      } catch (err) {
+        dataMeta.textContent = "Failed to load online data.";
+        tripGrid.innerHTML = '<div class="card" style="padding:16px">Could not load online trips. Check internet connection and refresh.</div>';
+        renderWishlistSection();
+      }
+    }
+
+    initTheme();
+    renderAuthArea();
+    renderWishlistSection();
+    setAuthMode("login");
+    init();
+  </script>
+</body>
+</html>
